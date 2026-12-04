@@ -11,7 +11,7 @@ jobs:
       github.event_name != 'pull_request_target' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event == 'push'))
     uses: ./.github/workflows/runner-route.yml
     with:
-      mode: ${{ vars.WEB_ACTIONS_RUNNER || 'bbdev' }}
+      mode: ${{ github.event_name == 'pull_request' && github.event.repository.visibility == 'public' && 'github' || vars.WEB_ACTIONS_RUNNER || 'bbdev' }}
     secrets:
       BBDEV_ROUTER_SSH_KEY: ${{ secrets.BBDEV_ROUTER_SSH_KEY }}
 
@@ -36,7 +36,7 @@ jobs:
       - run: pnpm check:open-source
       - run: pnpm typecheck
       - run: pnpm lint
-      - run: pnpm test
+      - run: pnpm test --maxWorkers=2
         if: github.event_name == 'pull_request'
       - run: pnpm exec playwright install --with-deps chromium
         if: github.event_name == 'pull_request'
