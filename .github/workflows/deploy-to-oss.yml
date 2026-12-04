@@ -34,44 +34,16 @@ jobs:
     secrets:
       BBDEV_ROUTER_SSH_KEY: ${{ secrets.BBDEV_ROUTER_SSH_KEY }}
 
-  deploy-gate:
-    if: >-
-      (github.event_name != 'pull_request_target' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event == 'push'))) && (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)))
-    runs-on: [self-hosted, linux, x64, ec-web-linux]
-    outputs:
-      should_deploy: ${{ steps.decide.outputs.should_deploy }}
-    steps:
-      - name: Download deploy metadata
-        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: design-deploy-metadata
-          path: tmp/ci
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ github.token }}
-
-      - name: Decide whether to deploy
-        id: decide
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          CI_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-        run: |
-          set -euo pipefail
-          should_deploy=false
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            should_deploy=true
-          elif [ "$CI_CONCLUSION" = "success" ] &&
-               node -e 'const fs=require("fs"); const v=JSON.parse(fs.readFileSync("tmp/ci/deploy-metadata.json","utf8")); process.exit(v.deploy === true ? 0 : 1)'; then
-            should_deploy=true
-          fi
-          echo "should_deploy=$should_deploy" >> "$GITHUB_OUTPUT"
-          echo "Production deploy required: $should_deploy"
-
   build-and-deploy:
-    needs: [runner-route, deploy-gate]
+    needs: runner-route
     runs-on: ${{ fromJSON(needs.runner-route.outputs.runs_on) }}
     if: >-
-      (github.event_name != 'pull_request_target' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event == 'push'))) && (needs.deploy-gate.outputs.should_deploy == 'true')
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     steps:
       - name: Validate deployment variables
         shell: bash
@@ -170,12 +142,26 @@ jobs:
           role_arn: ${{ vars.ALIYUN_STATIC_DEPLOY_ROLE_ARN }}
           oidc_provider_arn: ${{ vars.ALIYUN_OIDC_PROVIDER_ARN }}
 
+      - name: Send MsgAPI deployment notification
+        if: success()
+        continue-on-error: true
+        uses: ./.deployment-source/.github/actions/notify
+        with:
+          title: EaseDesign - Storybook 部署
+          kind: deploy
+          result: success
+          source_sha: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          environment: MAIN
+          target_url: https://design.easecation.net/storybook/
+          github_token: ${{ github.token }}
+          msg_api_key: ${{ secrets.MSG_API_KEY }}
+
   notify:
     name: Notify deploy
-    needs: [deploy-gate, build-and-deploy]
+    needs: build-and-deploy
     if: >-
       always() && (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') &&
-      needs.build-and-deploy.result != 'skipped'
+      (needs.build-and-deploy.result == 'failure' || needs.build-and-deploy.result == 'cancelled')
     runs-on: [self-hosted, linux, x64, ec-web-linux]
     timeout-minutes: 5
     permissions:
