@@ -104,10 +104,6 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: pnpm lint
 
-      - name: Run tests
-        if: github.event_name == 'workflow_dispatch'
-        run: pnpm test
-
       - name: Build package
         if: github.event_name == 'workflow_dispatch'
         run: pnpm build

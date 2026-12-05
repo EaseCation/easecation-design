@@ -13,7 +13,7 @@ EaseCation Design 是由 EaseCation 发起并维护的企业级 React 设计系�
 - 支持键盘、Focus Visible、Pointer Events、触摸操作和语义化 ARIA。
 - SSR 安全导入，普通 Web 项目不依赖 Capacitor。
 - 支持 PWA、Android WebView、iOS WKWebView 和 Windows WebView2 的 Web 层适配。
-- 提供 Storybook、Vitest、组件注册表、JSON Schema、组件生成器和 `llms.txt`。
+- 提供 Storybook、组件注册表、JSON Schema、组件生成器和 `llms.txt`。
 
 ## 安装
 

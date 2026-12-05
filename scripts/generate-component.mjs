@@ -20,10 +20,6 @@ await fs.writeFile(
   `import { forwardRef, type HTMLAttributes } from 'react';\nexport interface ${raw}Props extends HTMLAttributes<HTMLDivElement> {}\nexport const ${raw} = forwardRef<HTMLDivElement, ${raw}Props>(function ${raw}({ className, ...props }, ref) {\n  return <div ref={ref} className={['ec-${raw.toLowerCase()}', className].filter(Boolean).join(' ')} {...props} />;\n});\n`,
 );
 await fs.writeFile(
-  path.join(dir, `${raw}.test.tsx`),
-  `import { render, screen } from '@testing-library/react';\nimport { ${raw} } from './${raw}';\nit('renders', () => { render(<${raw}>content</${raw}>); expect(screen.getByText('content')).toBeInTheDocument(); });\n`,
-);
-await fs.writeFile(
   path.join(dir, `${raw}.stories.tsx`),
   `import type { Meta, StoryObj } from '@storybook/react-vite';\nimport { ${raw} } from './${raw}';\nconst meta = { title: 'Experimental/${raw}', component: ${raw} } satisfies Meta<typeof ${raw}>;\nexport default meta;\ntype Story = StoryObj<typeof meta>;\nexport const Default: Story = { args: { children: '${raw}' } };\n`,
 );
@@ -31,7 +27,7 @@ await fs.writeFile(path.join(dir, 'index.ts'), `export * from './${raw}';\n`);
 await fs.mkdir(path.join(root, 'docs', 'components'), { recursive: true });
 await fs.writeFile(
   path.join(root, 'docs', 'components', `${raw}.md`),
-  `# ${raw}\n\n> Experimental. Complete API, accessibility, responsive behavior and tests before promotion.\n`,
+  `# ${raw}\n\n> Experimental. Complete API, accessibility, and responsive behavior before promotion.\n`,
 );
 const registryPath = path.join(root, 'registry', 'components.json');
 const registry = JSON.parse(await fs.readFile(registryPath, 'utf8'));

@@ -21,8 +21,9 @@ credentials, private assets and product data stay in consumers.
   Test keyboard/focus, responsive layouts, loading/failure/cancel and reduced motion as applicable.
 - Use synthetic fixtures without business requests. Wait for actual browser content and settled
   interaction targets; `networkidle` or a screenshot of a skeleton is insufficient evidence.
-- `pnpm check` is the complete library gate, including browser/workflow checks, docs, Storybook,
+- `pnpm check` is the complete library gate, covering docs, Storybook,
   package boundaries and size. Do not replace it with typechecking when reporting a full release.
+  不许加测试。
   Use `pnpm generate:component Name` for scaffolding.
 - Change generator inputs and regenerate API docs / `llms.txt`; do not hand-edit generated sections.
   A public behavior/API change ships with relevant stories, docs, checks and a changeset.

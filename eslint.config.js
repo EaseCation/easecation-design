@@ -15,7 +15,6 @@ export default tseslint.config(
     files: ['scripts/notifications/**/*.mjs'],
     rules: { 'no-control-regex': 'off' },
   },
-  { files: ['scripts/check-browser.mjs'], languageOptions: { globals: { ...globals.browser } } },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: { ecmaVersion: 2022, globals: { ...globals.browser, ...globals.node } },

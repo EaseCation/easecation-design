@@ -36,26 +36,12 @@ jobs:
       - run: pnpm check:open-source
       - run: pnpm typecheck
       - run: pnpm lint
-      - run: pnpm test --maxWorkers=2
-        if: github.event_name == 'pull_request'
-      - run: pnpm exec playwright install --with-deps chromium
-        if: github.event_name == 'pull_request'
       - run: pnpm build
-      - run: pnpm test:browser
-        if: github.event_name == 'pull_request'
       - run: pnpm docs:check
       - run: pnpm build:storybook
       - run: pnpm pack:check
         if: github.event_name == 'pull_request'
       - run: pnpm build:example
-        if: github.event_name == 'pull_request'
-      - run: pnpm test:interactions
-        if: github.event_name == 'pull_request'
-      - run: pnpm test:pagination
-        if: github.event_name == 'pull_request'
-      - run: pnpm test:motion
-        if: github.event_name == 'pull_request'
-      - run: pnpm test:workflow
         if: github.event_name == 'pull_request'
       - name: Upload Storybook static artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

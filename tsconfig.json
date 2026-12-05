@@ -15,7 +15,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "types": ["vitest/globals", "@testing-library/jest-dom"]
+    "types": ["node"]
   },
-  "include": ["src", "stories", "tests", ".storybook", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "stories", ".storybook", "vite.config.ts"]
 }

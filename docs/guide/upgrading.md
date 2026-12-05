@@ -59,7 +59,6 @@ website use this same source. Its fake service has no network access and demonst
 - superseding stale queries, details with focus restoration, confirmation pending lock and retry;
 - sidebar motion/inert content, compact statistics and table scroll chaining.
 
-Run `pnpm test:workflow` after building the library. The website runs the same browser assertions
-against its installed package and generated example. Keep request caching, permissions, mutation
+Keep request caching, permissions, mutation
 idempotency and real data in applications; cancellation of a request does not prove a server write
 was rolled back.
