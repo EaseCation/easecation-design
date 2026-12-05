@@ -25,18 +25,8 @@ env:
   OSS_PREFIX: storybook/
 
 jobs:
-  runner-route:
-    if: >-
-      github.event_name != 'pull_request_target' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event == 'push'))
-    uses: ./.github/workflows/runner-route.yml
-    with:
-      mode: ${{ vars.WEB_ACTIONS_RUNNER || 'bbdev' }}
-    secrets:
-      BBDEV_ROUTER_SSH_KEY: ${{ secrets.BBDEV_ROUTER_SSH_KEY }}
-
   build-and-deploy:
-    needs: runner-route
-    runs-on: ${{ fromJSON(needs.runner-route.outputs.runs_on) }}
+    runs-on: ${{ fromJSON(vars.WEB_ACTIONS_RUNNER == 'github' && '"ubuntu-latest"' || '["self-hosted","linux","x64","ec-web-linux"]') }}
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
@@ -48,11 +38,16 @@ jobs:
       - name: Validate deployment variables
         shell: bash
         env:
+          RUNNER_MODE: ${{ vars.WEB_ACTIONS_RUNNER || 'bbdev' }}
           ROLE_ARN: ${{ vars.ALIYUN_STATIC_DEPLOY_ROLE_ARN }}
           OIDC_PROVIDER_ARN: ${{ vars.ALIYUN_OIDC_PROVIDER_ARN }}
           OSS_BUCKET: ${{ vars.OSS_BUCKET }}
         run: |
           set -euo pipefail
+          case "$RUNNER_MODE" in
+            bbdev|auto|github) ;;
+            *) echo "::error::Unsupported runner mode"; exit 1 ;;
+          esac
           missing=0
           for var in ROLE_ARN OIDC_PROVIDER_ARN OSS_BUCKET; do
             if [ -z "${!var}" ]; then
