@@ -17,7 +17,7 @@ import '@easecation/design/style.css';
 <Tabs items={[{ value: 'info', label: '资料', content: <Info /> }]} />
 
 <TabsRoot defaultValue="info">
-  <TabsList variant="line">
+  <TabsList variant="line" overflowDisplay="label" overflowLabel="更多选项">
     <TabsTrigger value="info">资料</TabsTrigger>
     <TabsTrigger value="history">历史</TabsTrigger>
   </TabsList>
@@ -29,6 +29,8 @@ import '@easecation/design/style.css';
 ## API
 
 简单页面使用 `Tabs` 的 items API；需要自由布局时使用 `TabsRoot`、`TabsList`、`TabsTrigger` 和 `TabsContent`。`TabsList.variant` 仅支持 `default | line`。横向空间不足时，`TabsList` 会把溢出项收进右侧菜单；可用 `overflowLabel` 覆盖菜单按钮的无障碍名称，不要再为 Tab 列表添加横向滚动。
+
+默认使用省略号按钮（`overflowDisplay="icon"`）。设置 `overflowDisplay="label"` 后，按钮显示 `overflowLabel` 和向下箭头，选中菜单内的标签时按钮高亮。
 
 - **成熟度**：`beta`
 - **支持平台**：web, pwa, android-webview, ios-wkwebview, windows-webview2, ssr
@@ -89,6 +91,7 @@ export declare const TabsList: ForwardRefExoticComponent<
 export declare interface TabsListProps extends ComponentProps<typeof Tabs_2.List> {
   variant?: 'default' | 'line';
   overflowLabel?: string;
+  overflowDisplay?: 'icon' | 'label';
 }
 
 export declare const TabsRoot: ForwardRefExoticComponent<

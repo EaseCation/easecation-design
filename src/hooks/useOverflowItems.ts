@@ -6,6 +6,8 @@ interface OverflowItemsOptions {
   itemCount: number;
   activeIndex: number;
   enabled?: boolean;
+  measureKey?: string;
+  keepActiveVisible?: boolean;
 }
 
 function indexes(count: number) {
@@ -16,7 +18,13 @@ function sameIndexes(left: number[], right: number[]) {
   return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
-export function useOverflowItems({ itemCount, activeIndex, enabled = true }: OverflowItemsOptions) {
+export function useOverflowItems({
+  itemCount,
+  activeIndex,
+  enabled = true,
+  measureKey,
+  keepActiveVisible = true,
+}: OverflowItemsOptions) {
   const containerRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [visibleIndexes, setVisibleIndexes] = useState(() => indexes(itemCount));
@@ -64,7 +72,7 @@ export function useOverflowItems({ itemCount, activeIndex, enabled = true }: Ove
     const selected = new Set<number>();
     let used = 0;
     const priorityIndex = activeIndex >= 0 && activeIndex < itemCount ? activeIndex : 0;
-    if (itemCount > 0) {
+    if (keepActiveVisible && itemCount > 0) {
       selected.add(priorityIndex);
       used = widths[priorityIndex];
     }
@@ -79,7 +87,7 @@ export function useOverflowItems({ itemCount, activeIndex, enabled = true }: Ove
     for (let index = 0; index < itemCount; index += 1) add(index);
     const next = [...selected].sort((left, right) => left - right);
     setVisibleIndexes((current) => (sameIndexes(current, next) ? current : next));
-  }, [activeIndex, enabled, itemCount]);
+  }, [activeIndex, enabled, itemCount, keepActiveVisible]);
 
   useLayoutEffect(() => {
     let mounted = true;
@@ -99,7 +107,7 @@ export function useOverflowItems({ itemCount, activeIndex, enabled = true }: Ove
       observer?.disconnect();
       window.removeEventListener('resize', measureWhileMounted);
     };
-  }, [measure]);
+  }, [measure, measureKey]);
 
   return {
     containerRef,

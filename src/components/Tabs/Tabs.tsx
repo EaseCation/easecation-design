@@ -1,4 +1,4 @@
-import { EllipsisIcon } from 'lucide-react';
+import { ChevronDownIcon, EllipsisIcon } from 'lucide-react';
 import { Tabs as Primitive } from 'radix-ui';
 import {
   Children,
@@ -57,6 +57,7 @@ export const TabsRoot = forwardRef<HTMLDivElement, ComponentProps<typeof Primiti
 export interface TabsListProps extends ComponentProps<typeof Primitive.List> {
   variant?: 'default' | 'line';
   overflowLabel?: string;
+  overflowDisplay?: 'icon' | 'label';
 }
 
 type TabTriggerElement = ReactElement<ComponentProps<typeof Primitive.Trigger>>;
@@ -66,10 +67,26 @@ function isTabTriggerElement(child: ReactNode): child is TabTriggerElement {
 }
 
 export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
-  { className, variant = 'default', overflowLabel = 'More tabs', children, ...props },
+  {
+    className,
+    variant = 'default',
+    overflowLabel = 'More tabs',
+    overflowDisplay = 'icon',
+    children,
+    ...props
+  },
   ref,
 ) {
   const context = useContext(TabsValueContext);
+  const labeled = overflowDisplay === 'label';
+  const triggerContent = labeled ? (
+    <>
+      <span className="ec-tab-list__overflow-label">{overflowLabel}</span>
+      <ChevronDownIcon aria-hidden="true" />
+    </>
+  ) : (
+    <EllipsisIcon aria-hidden="true" />
+  );
   const childArray = Children.toArray(children);
   const tabChildren = childArray.filter(isTabTriggerElement);
   const supportsOverflow = Boolean(context) && tabChildren.length === childArray.length;
@@ -78,21 +95,25 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
     itemCount: tabChildren.length,
     activeIndex,
     enabled: supportsOverflow,
+    measureKey: `${variant}:${overflowDisplay}:${overflowLabel}`,
+    keepActiveVisible: !labeled,
   });
   const visible = useMemo(() => new Set(visibleIndexes), [visibleIndexes]);
   const overflowTabs = tabChildren.filter((_, index) => !visible.has(index));
   const setListRef = useCallback(
     (node: HTMLDivElement | null) => {
-      containerRef.current = node;
+      if (!labeled) containerRef.current = node;
       if (typeof ref === 'function') ref(node);
       else if (ref) ref.current = node;
     },
-    [containerRef, ref],
+    [containerRef, labeled, ref],
   );
 
   return (
     <div
       className="ec-tab-list-shell"
+      ref={labeled ? containerRef : undefined}
+      data-overflow-display={overflowDisplay}
       data-variant={variant}
       data-overflow={hasOverflow ? 'true' : undefined}
     >
@@ -112,10 +133,11 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
             <button
               type="button"
               className="ec-tab-list__overflow ec-focusable"
+              data-display={overflowDisplay}
               aria-label={overflowLabel}
               data-active={overflowTabs.some((tab) => tab.props.value === context.value)}
             >
-              <EllipsisIcon aria-hidden="true" />
+              {triggerContent}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="ec-tab-list__overflow-menu">
@@ -143,9 +165,10 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
           type="button"
           tabIndex={-1}
           className="ec-tab-list__overflow"
+          data-display={overflowDisplay}
           data-overflow-measure-trigger
         >
-          <EllipsisIcon />
+          {triggerContent}
         </button>
       </div>
     </div>
