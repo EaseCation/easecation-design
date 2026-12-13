@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.2
+
+### Patch Changes
+
+- Replace Skeleton's opacity pulse with a soft directional shimmer and refine PageSkeleton spacing. Give Spinner a rounded SVG arc and a faint track, including in loading buttons. Both indicators stay still with reduced motion. Add a subtle Card shadow and quicken Button press feedback.
+
 ## 0.21.1
 
 ### Patch Changes

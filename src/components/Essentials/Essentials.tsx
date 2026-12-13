@@ -20,6 +20,7 @@ import { Switch as BaseSwitch } from '../Switch';
 import { Modal as BaseModal } from '../Modal';
 import { Drawer as BaseDrawer } from '../Drawer';
 import { Skeleton as BaseSkeleton } from '../Skeleton';
+import { Spinner } from '../Spinner';
 import { Tooltip as BaseTooltip } from '../Tooltip';
 import { Popover as BasePopover } from '../Popover';
 import { Flex as BaseFlex, Divider as BaseDivider } from '../primitives';
@@ -210,11 +211,7 @@ export const Button: any = forwardRef<any, any>(function Button(
         {...props}
       >
         <span className="ec-button__content">
-          {loading ? (
-            <span className="ec-spinner" aria-hidden="true" />
-          ) : icon ? (
-            <span className="ec-button__icon">{icon}</span>
-          ) : null}
+          {loading ? <Spinner /> : icon ? <span className="ec-button__icon">{icon}</span> : null}
           {hasChildren ? <span>{children}</span> : null}
         </span>
       </a>
