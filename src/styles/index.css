@@ -48,7 +48,7 @@ body,
   box-shadow: var(--ec-shadow-sm);
 }
 .ec-surface-glass {
-  background: color-mix(in oklch, var(--ec-color-panel) 70%, transparent);
+  background: color-mix(in srgb, var(--ec-color-panel) 70%, transparent);
   color: var(--ec-color-on-panel);
   backdrop-filter: blur(24px);
 }
