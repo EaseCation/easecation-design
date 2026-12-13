@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.3
+
+### Patch Changes
+
+- Add an optional labeled overflow menu trigger to TabsList for both default and line variants. Set overflowDisplay="label" to show overflowLabel with a chevron. The ellipsis remains the default.
+
 ## 0.21.2
 
 ### Patch Changes
