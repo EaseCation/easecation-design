@@ -247,6 +247,8 @@ function ImageCanvas({
         style={{
           position: 'relative',
           display: 'grid',
+          gridTemplateRows: 'minmax(0, 1fr)',
+          gridTemplateColumns: 'minmax(0, 1fr)',
           placeItems: 'center',
           height: 'min(55dvh,48rem)',
           overflow: 'hidden',

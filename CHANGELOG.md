@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.1
+
+### Patch Changes
+
+- Use sRGB color mixing to preserve neutral hues when themes or build tools supply converted colors. Improve Skeleton visibility and provide a fallback for browsers without color mixing, sharpen light borders and Card edges, and keep large images centered within the ImageViewer stage.
+
 ## 0.21.0
 
 ### Minor Changes

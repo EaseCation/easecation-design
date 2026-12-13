@@ -66,7 +66,7 @@
 }
 .ec-sidebar-row:hover,
 .ec-sidebar-account[data-state='open'] {
-  background: color-mix(in oklch, var(--ec-sidebar-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--ec-sidebar-accent) 50%, transparent);
 }
 .ec-sidebar-icon {
   display: inline-flex;
@@ -82,7 +82,7 @@
   background: var(--ec-sidebar-accent);
 }
 .ec-sidebar-nav-item[data-level='primary'][data-active] .ec-sidebar-icon {
-  background: color-mix(in oklch, var(--ec-sidebar-primary) 15%, transparent);
+  background: color-mix(in srgb, var(--ec-sidebar-primary) 15%, transparent);
   color: var(--ec-sidebar-primary);
 }
 .ec-sidebar-row svg {
@@ -115,7 +115,7 @@
   height: var(--ec-font-size-md);
 }
 .ec-sidebar-nav-item[data-level='secondary'][data-active] {
-  background: color-mix(in oklch, var(--ec-sidebar-primary) 10%, transparent);
+  background: color-mix(in srgb, var(--ec-sidebar-primary) 10%, transparent);
   color: var(--ec-sidebar-primary);
   font-weight: 500;
 }
