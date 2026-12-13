@@ -17,12 +17,21 @@ export const PageSkeleton = forwardRef<HTMLDivElement, PageSkeletonProps>(functi
       aria-busy="true"
       aria-label={label}
       className={['ec-page-skeleton', 'ec-page-stack', className].filter(Boolean).join(' ')}
-      style={{ padding: 'var(--ec-space-4)', ...style }}
+      style={{ padding: 'var(--ec-space-4)', gap: 'var(--ec-space-3)', ...style }}
       {...props}
     >
-      <Skeleton style={{ height: 'var(--ec-control-md)', width: '40%', maxWidth: '10rem' }} />
-      <Skeleton style={{ height: 'var(--ec-font-size-md)', width: '65%', maxWidth: '16rem' }} />
-      <Skeleton style={{ height: '12rem', width: '100%' }} />
+      <Skeleton
+        radius="md"
+        style={{ height: 'var(--ec-space-5)', width: '40%', maxWidth: '10rem' }}
+      />
+      <Skeleton
+        radius="sm"
+        style={{ height: 'var(--ec-font-size-xs)', width: '65%', maxWidth: '16rem' }}
+      />
+      <Skeleton
+        radius="xl"
+        style={{ height: '12rem', width: '100%', marginTop: 'var(--ec-space-2)' }}
+      />
     </div>
   );
 });

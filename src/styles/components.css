@@ -25,6 +25,7 @@
 .ec-button:active:not(:disabled),
 .ec-icon-button:active:not(:disabled) {
   transform: translateY(0);
+  transition-duration: calc(var(--ec-motion-fast) * 0.5);
 }
 .ec-button:disabled,
 .ec-icon-button:disabled {
@@ -131,10 +132,29 @@
   vertical-align: middle;
   width: 1em;
   height: 1em;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: ec-spin 0.7s linear infinite;
+}
+.ec-spinner > svg {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ec-spinner > svg {
+    animation: ec-spin calc(var(--ec-motion-slow) * 2.25) linear infinite;
+  }
+  .ec-spinner__arc {
+    animation: ec-spinner-stretch calc(var(--ec-motion-base) * 5) ease-in-out infinite;
+  }
+}
+/* Keep the arc centered as its two ends travel around the normalized 100-unit path. */
+@keyframes ec-spinner-stretch {
+  0%,
+  100% {
+    stroke-dasharray: 14 86;
+    stroke-dashoffset: -25;
+  }
+  50% {
+    stroke-dasharray: 64 36;
+    stroke-dashoffset: 0;
+  }
 }
 @keyframes ec-spin {
   to {
@@ -1282,7 +1302,9 @@
   border-radius: var(--ec-radius-xl);
   background: var(--ec-color-surface-raised);
   color: var(--ec-color-on-surface-raised);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ec-color-border) 85%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ec-color-border) 85%, transparent),
+    var(--ec-shadow-xs);
 }
 .ec-card[data-size='sm'] {
   gap: 0.75rem;
@@ -1604,13 +1626,39 @@
   text-overflow: ellipsis;
 }
 .ec-skeleton {
+  position: relative;
+  overflow: hidden;
   border-radius: var(--ec-radius-lg);
   background: var(--ec-color-muted);
-  animation: ec-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 @supports (background: color-mix(in srgb, black, white)) {
+  :root,
+  [data-ec-theme='light'] {
+    --ec-skeleton-base: 97%;
+    --ec-skeleton-sheen: color-mix(in srgb, var(--ec-color-surface-raised) 62%, transparent);
+  }
+  .dark,
+  [data-ec-theme='dark'] {
+    --ec-skeleton-base: 96%;
+    --ec-skeleton-sheen: color-mix(in srgb, var(--ec-color-text) 7%, transparent);
+  }
   .ec-skeleton {
-    background: color-mix(in srgb, var(--ec-color-muted) 94%, var(--ec-color-text));
+    background: color-mix(
+      in srgb,
+      var(--ec-color-muted) var(--ec-skeleton-base),
+      var(--ec-color-text)
+    );
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ec-skeleton::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--ec-skeleton-sheen) 48%, transparent);
+      animation: ec-skeleton-shimmer calc(var(--ec-motion-fast) * 10) cubic-bezier(0.4, 0, 0.2, 1)
+        infinite;
+    }
   }
 }
 .ec-skeleton[data-radius='sm'] {
@@ -1628,9 +1676,12 @@
 .ec-skeleton[data-radius='full'] {
   border-radius: 9999px;
 }
-@keyframes ec-skeleton-pulse {
-  50% {
-    opacity: 0.5;
+@keyframes ec-skeleton-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
   }
 }
 .ec-avatar {
