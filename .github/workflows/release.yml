@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: npm
     steps:
@@ -53,8 +54,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
+          node-version: '24.18.0'
           cache: pnpm
 
       - name: Install dependencies
@@ -90,7 +90,6 @@ jobs:
         shell: bash
         env:
           REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
           publish_args=(--access public)
@@ -99,4 +98,4 @@ jobs:
           else
             echo "Source repository is ${REPOSITORY_VISIBILITY}; npm provenance is available only for public repositories."
           fi
-          npm publish "${publish_args[@]}"
+          npm publish --registry=https://registry.npmjs.org "${publish_args[@]}"

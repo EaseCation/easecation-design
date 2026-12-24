@@ -591,7 +591,7 @@ pnpm storybook
 5. 执行生产构建。
 6. 检查 npm 包内容。
 7. 更新 patch、minor、major 或 prerelease 版本。
-8. 使用 `NPM_TOKEN` 发布到 npm。
+8. 使用 npm Trusted Publishing（GitHub Actions OIDC，release.yml，环境 npm）发布。
 
 如用户提供指定 GitHub Actions 脚本，应优先集成指定脚本；未提供时只能建立兼容工作流，不得声称已使用指定脚本。
 
@@ -950,7 +950,7 @@ AI Native 的判断不能替代确定性测试和人工审核。视觉一致性�
 
 若 GitHub CLI 已登录且当前账号有权限，可以创建仓库并设置描述；权限不足时继续本地开发，并提供人工操作命令。
 
-GitHub Actions 使用 workflow_dispatch 手动发布公开 npm 包，读取 NPM_TOKEN Secret，依次执行安装、许可证检查、类型检查、Lint、测试、构建、npm 包检查和 npm publish，并支持 patch、minor、major、prerelease。若使用 scoped package，应配置 `publishConfig.access=public`。
+GitHub Actions 使用 workflow_dispatch 手动发布公开 npm 包，通过 npm Trusted Publishing 获取短期发布凭据，依次执行安装、许可证检查、类型检查、Lint、测试、构建、npm 包检查和 npm publish，并支持 patch、minor、major、prerelease。若使用 scoped package，应配置 `publishConfig.access=public`。
 
 优先使用用户指定的 GitHub Actions 脚本。如果指定脚本没有提供，建立兼容工作流并明确标注，不能声称已集成指定脚本。
 
